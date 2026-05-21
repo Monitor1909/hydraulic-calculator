@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hydraulic Calculator — Orlando Delgado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0a0e1a;--bg2:#0d1120;--bg3:#111827;--bg4:#131829;
+  --border:#1e2540;--border2:#2a3060;
+  --text:#e8eaf0;--text2:#7a849e;--text3:#4a5478;--text4:#3a4260;
+  --accent:#0ea5e9;--accent2:#38bdf8;--res:#38bdf8;
+  --success:#86efac;--warn-c:#fb923c;
+}
+.light{
+  --bg:#f3f6fb;--bg2:#ffffff;--bg3:#edf1f9;--bg4:#e2e8f5;
+  --border:#cdd5e8;--border2:#b0bcd8;
+  --text:#1a2040;--text2:#4a5a80;--text3:#6a7a9a;--text4:#9aaac0;
+  --accent:#0ea5e9;--accent2:#0284c7;--res:#0369a1;
+  --success:#166534;--warn-c:#c2410c;
+}
+
+html,body{height:100%;overflow:hidden}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);transition:background .25s,color .25s}
+
+/* HEADER */
+.header{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 1.25rem;height:54px;
+  display:flex;align-items:center;gap:12px;
+  position:fixed;top:0;left:0;right:0;z-index:100;
+}
+.hicon{width:32px;height:32px;background:linear-gradient(135deg,#0ea5e9,#06b6d4);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.htitle{flex-shrink:0}
+.htitle h1{font-size:14px;font-weight:600;color:var(--text);line-height:1}
+.htitle p{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px}
+.hdivider{width:1px;height:22px;background:var(--border);margin:0 4px;flex-shrink:0}
+/* tabs */
+.htabs{display:flex;gap:2px}
+.htab{padding:.35rem .9rem;font-size:12.5px;font-family:'Sora',sans-serif;font-weight:500;background:transparent;border:1px solid transparent;border-radius:7px;cursor:pointer;color:var(--text3);transition:all .15s;white-space:nowrap}
+.htab:hover{color:var(--text2);background:var(--bg3)}
+.htab.active{color:var(--accent);background:var(--bg3);border-color:var(--border)}
+.hright{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tbtn{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:11.5px;font-family:'Sora',sans-serif;color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.tbtn:hover{border-color:var(--accent);color:var(--text)}
+
+/* LAYOUT */
+.app-body{display:flex;height:calc(100vh - 54px);margin-top:54px}
+.sidebar{width:175px;min-width:175px;background:var(--bg2);border-right:1px solid var(--border);padding:.75rem 0;overflow-y:auto;transition:background .25s}
+.slabel{font-size:9.5px;font-family:'DM Mono',monospace;color:var(--text4);letter-spacing:1.5px;text-transform:uppercase;padding:0 .9rem .35rem}
+.cbtn{display:flex;align-items:center;gap:8px;width:100%;padding:.48rem .9rem;background:transparent;border:none;cursor:pointer;text-align:left;color:var(--text2);font-size:12px;font-family:'Sora',sans-serif;transition:all .15s;border-left:2px solid transparent}
+.cbtn:hover{color:var(--text);background:var(--bg4)}
+.cbtn.active{color:var(--accent);background:var(--bg3);border-left-color:var(--accent);font-weight:500}
+.content{flex:1;overflow-y:auto;padding:1.1rem 1.25rem;background:var(--bg)}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:.85rem 1rem;margin-bottom:.7rem}
+.clabel{font-size:9.5px;font-family:'DM Mono',monospace;color:var(--text4);letter-spacing:1px;text-transform:uppercase;margin-bottom:.55rem}
+.field{margin-bottom:.55rem}
+.field label{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px}
+.field label span{color:var(--text4)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+input[type=number],select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:7px;color:var(--text);font-size:13px;font-family:'DM Mono',monospace;padding:.4rem .58rem;outline:none;transition:border-color .15s}
+input[type=number]:focus,select:focus{border-color:var(--accent)}
+select{font-family:'Sora',sans-serif;font-size:12px}
+.calcbtn{width:100%;padding:.56rem;background:var(--accent);border:none;border-radius:8px;color:#fff;font-size:13px;font-family:'Sora',sans-serif;font-weight:500;cursor:pointer;margin-top:.2rem;transition:background .15s}
+.calcbtn:hover{background:#0284c7}
+
+/* MANNING SPECIFIC */
+.stitle{font-size:16px;font-weight:600;color:var(--text);margin-bottom:.15rem}
+.sdesc{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:.75rem}
+.mtabs{display:flex;margin-bottom:.75rem;border:1px solid var(--border);border-radius:8px;overflow:hidden;width:fit-content}
+.mtab{padding:.36rem .9rem;font-size:12px;font-family:'Sora',sans-serif;background:transparent;border:none;cursor:pointer;color:var(--text2);transition:all .15s}
+.mtab.active{background:var(--accent);color:#fff;font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.swrap{display:flex;justify-content:center;align-items:center;padding:.2rem 0}
+.talud-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.talud-sub{font-size:10px;color:var(--text4);font-family:'DM Mono',monospace;margin-top:3px}
+
+/* RESULT CARDS */
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:.65rem}
+.rcard{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:.6rem .75rem}
+.rcard.hl{border-color:var(--accent);background:var(--bg4)}
+.rlabel{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:4px}
+.rval-row{display:flex;align-items:baseline;gap:5px;justify-content:space-between}
+.rval{font-size:19px;font-weight:500;color:var(--res);font-family:'DM Mono',monospace;line-height:1}
+.rcard.hl .rval{font-size:21px}
+.unit-sel{background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;padding:0 2px;outline:none;cursor:pointer;width:auto;min-width:44px}
+.unit-sel:focus{border-bottom-color:var(--accent)}
+
+/* REGIME */
+.regime-block{border-radius:9px;padding:.55rem .85rem;margin-bottom:.65rem;display:flex;align-items:center;gap:10px}
+.sub-b{background:#0c2a3a;border:1px solid #0ea5e940}.light .sub-b{background:#dbeafe;border-color:#93c5fd}
+.sup-b{background:#2d1000;border:1px solid #fb923c40}.light .sup-b{background:#ffedd5;border-color:#fdba74}
+.crit-b{background:#0a2010;border:1px solid #86efac40}.light .crit-b{background:#dcfce7;border-color:#86efac}
+.rb-icon{font-size:18px}
+.rb-main{font-size:13px;font-weight:600;font-family:'DM Mono',monospace}
+.sub-b .rb-main{color:#38bdf8}.light .sub-b .rb-main{color:#1d4ed8}
+.sup-b .rb-main{color:#fb923c}.light .sup-b .rb-main{color:#c2410c}
+.crit-b .rb-main{color:#86efac}.light .crit-b .rb-main{color:#166534}
+.rb-sub{font-size:10px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace}
+
+/* FILL BARS */
+.fillsec{margin-bottom:.65rem}
+.fillhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.3rem}
+.filltitle{font-size:9.5px;font-family:'DM Mono',monospace;color:var(--text4);letter-spacing:1px;text-transform:uppercase}
+.fillpct{font-size:20px;font-weight:600;color:var(--accent2);font-family:'DM Mono',monospace}
+.light .fillpct{color:var(--accent)}
+.barbg{background:var(--bg4);border-radius:4px;height:9px;overflow:hidden;border:1px solid var(--border);margin-bottom:.35rem}
+.barfill{height:9px;border-radius:3px;transition:width .5s}
+.bar-q{background:linear-gradient(90deg,#0ea5e9,#38bdf8)}.light .bar-q{background:linear-gradient(90deg,#0284c7,#0ea5e9)}
+.bar-v{background:linear-gradient(90deg,#a78bfa,#c4b5fd)}.light .bar-v{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.barlabel{display:flex;justify-content:space-between;font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:2px}
+.fullrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:.45rem}
+.fc{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:.4rem .6rem}
+.flabel{font-size:9px;font-family:'DM Mono',monospace;color:var(--text4);margin-bottom:2px}
+.fval{font-size:12px;font-weight:500;color:var(--text2);font-family:'DM Mono',monospace}
+.fmbox{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:.45rem .8rem;font-family:'DM Mono',monospace;font-size:10.5px;color:var(--text3);margin-top:.55rem}
+.fmbox span{color:var(--accent2)}.light .fmbox span{color:var(--accent)}
+.warn{color:var(--warn-c);font-size:11.5px;font-family:'DM Mono',monospace;margin-top:5px}
+.iternote{font-size:10px;color:var(--text4);font-family:'DM Mono',monospace;margin-top:3px}
+
+/* CONVERTER SPECIFIC */
+.conv-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:.15rem}
+.conv-desc{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:1.1rem}
+.conv-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.2rem;margin-bottom:.9rem}
+.conv-input-row{display:flex;gap:8px;margin-bottom:.9rem}
+.conv-input-row input{flex:1}
+.conv-input-row select{flex:1}
+.conv-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+.conv-field label{display:block;font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:5px}
+.swap-btn{width:34px;height:34px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:15px;transition:all .15s;margin-bottom:1px}
+.swap-btn:hover{color:var(--accent);border-color:var(--accent)}
+.formula-tag{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--text4);margin-top:.45rem}
+.multi-table{width:100%;border-collapse:collapse;margin-top:.65rem}
+.multi-table th{font-size:9.5px;font-family:'DM Mono',monospace;color:var(--text4);text-align:left;padding:.35rem .7rem;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.8px}
+.multi-table td{padding:.45rem .7rem;font-size:12.5px;border-bottom:1px solid var(--bg4);font-family:'DM Mono',monospace}
+.multi-table td:first-child{color:var(--text3);font-size:11.5px}
+.multi-table td:last-child{color:var(--accent3,#93c5fd)}.light .multi-table td:last-child{color:var(--accent2)}
+.multi-table tr:last-child td{border-bottom:none}
+.multi-table tr:hover td{background:var(--bg3)}
+.manning-ref td:first-child{color:var(--text2)}
+.manning-ref td:nth-child(2){color:var(--accent2);text-align:right}.light .manning-ref td:nth-child(2){color:var(--accent)}
+.manning-ref td:nth-child(3){color:var(--text4);font-size:11px}
+
+/* MOBILE SIDEBAR PILLS */
+.mobile-pills{display:none;overflow-x:auto;padding:.6rem 1rem;gap:6px;background:var(--bg2);border-bottom:1px solid var(--border);-webkit-overflow-scrolling:touch}
+.mobile-pill{flex-shrink:0;padding:.35rem .85rem;border:1px solid var(--border);border-radius:20px;font-size:12px;font-family:'Sora',sans-serif;color:var(--text2);background:var(--bg3);cursor:pointer;white-space:nowrap}
+.mobile-pill.active{border-color:var(--accent);color:var(--accent);background:var(--bg4)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .header{padding:0 1rem;height:50px}
+  .htitle p{display:none}
+  .htab{padding:.3rem .65rem;font-size:12px}
+  .hdivider{display:none}
+  .app-body{height:calc(100vh - 50px);margin-top:50px}
+  .sidebar{display:none}
+  .mobile-pills{display:flex}
+  .content{padding:.85rem 1rem}
+  .grid2{grid-template-columns:1fr}
+  .rgrid{grid-template-columns:1fr 1fr}
+  .conv-row{grid-template-columns:1fr auto 1fr}
+  .fullrow{grid-template-columns:1fr 1fr 1fr}
+  .rval{font-size:17px}
+  .rcard.hl .rval{font-size:19px}
+  .stitle,.conv-title{font-size:15px}
+}
+@media(max-width:480px){
+  .rgrid{grid-template-columns:1fr}
+  .fullrow{grid-template-columns:1fr 1fr}
+  .conv-row{grid-template-columns:1fr}
+  .swap-btn{display:none}
+  .htab{padding:.28rem .55rem;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="hicon">💧</div>
+  <div class="htitle">
+    <h1>Hydraulic Calculator</h1>
+    <p>Engineering Tools — Orlando Delgado</p>
+  </div>
+  <div class="hdivider"></div>
+  <div class="htabs">
+    <button class="htab active" id="tab-manning" onclick="switchTab('manning')">📐 Manning</button>
+    <button class="htab" id="tab-converter" onclick="switchTab('converter')">🔄 Conversor</button>
+  </div>
+  <div class="hright">
+    <button class="tbtn" onclick="toggleTheme()" id="tbtn">☀️ Light</button>
+  </div>
+</header>
+
+<div class="app-body">
+  <!-- MANNING SIDEBAR -->
+  <nav class="sidebar" id="manning-sidebar">
+    <div class="slabel">Sección</div>
+    <button class="cbtn active" onclick="setSec('circular')" id="btn-circular">⭕ Tubería circular</button>
+    <button class="cbtn" onclick="setSec('rect')" id="btn-rect">▬ Canal rectangular</button>
+    <button class="cbtn" onclick="setSec('trap')" id="btn-trap">⏢ Canal trapecial</button>
+    <button class="cbtn" onclick="setSec('tri')" id="btn-tri">🔺 Canal triangular</button>
+    <button class="cbtn" onclick="setSec('cuneta')" id="btn-cuneta">↗ Cuneta triangular</button>
+  </nav>
+
+  <!-- CONVERTER SIDEBAR -->
+  <nav class="sidebar" id="converter-sidebar" style="display:none">
+    <div class="slabel">Categoría</div>
+    <button class="cbtn active" onclick="setCat('flow')" id="ccat-flow">🌊 Caudal</button>
+    <button class="cbtn" onclick="setCat('length')" id="ccat-length">📏 Longitud</button>
+    <button class="cbtn" onclick="setCat('area')" id="ccat-area">⬜ Área</button>
+    <button class="cbtn" onclick="setCat('volume')" id="ccat-volume">📦 Volumen</button>
+    <button class="cbtn" onclick="setCat('pressure')" id="ccat-pressure">🔴 Presión</button>
+    <button class="cbtn" onclick="setCat('velocity')" id="ccat-velocity">➡️ Velocidad</button>
+    <button class="cbtn" onclick="setCat('slope')" id="ccat-slope">📐 Pendiente</button>
+    <button class="cbtn" onclick="setCat('manning')" id="ccat-manning">🔢 Manning n</button>
+    <button class="cbtn" onclick="setCat('energy')" id="ccat-energy">⚡ Energía/Pot.</button>
+    <button class="cbtn" onclick="setCat('temp')" id="ccat-temp">🌡️ Temperatura</button>
+  </nav>
+
+  <div class="content" id="content">
+    <!-- mobile pills injected here by JS -->
+  </div>
+</div>
+
+<script>
+// ─── GLOBALS ──────────────────────────────────────────────────────────────────
+let isDark=true, activeTab='manning';
+let mSec='circular', mMode='direct', lastR=null;
+let selU={yn:'m',Q:'m³/s',V:'m/s',A:'m²',P:'m',R:'m'};
+let convCat='flow';
+
+// ─── UNIT MAPS ────────────────────────────────────────────────────────────────
+const LEN_U={'m':1,'cm':.01,'mm':.001,'ft':.3048,'in':.0254};
+const SLP_U={'m/m':1,'%':.01,'‰':.001,'cm/km':1e-5,'m/km':.001,'ft/ft':1,'ft/mile':1/5280};
+const VEL_U={'m/s':1,'cm/s':.01,'km/h':1/3.6,'ft/s':.3048,'mph':.44704};
+const Q_U={'m³/s':1,'L/s':.001,'m³/h':1/3600,'ft³/s':.0283168,'GPM':6.30902e-5,'MGD':0.04381};
+const AREA_U={'m²':1,'cm²':1e-4,'ft²':.092903};
+
+const N_PRE=[['PVC liso',.009],['PEAD',.009],['Fundición dúctil',.012],['Acero sin revestir',.012],
+  ['Hormigón liso',.013],['Hormigón rugoso',.015],['Canal tierra liso',.022],
+  ['Canal tierra vegetación',.030],['Canal revestido hormigón',.014],['Canal mampostería',.025],
+  ['Río natural limpio',.030],['Río con gravilla',.040],['Rambla irregular',.050],['Cauce vegetación densa',.080]];
+
+// ─── CONVERTER CATEGORIES ─────────────────────────────────────────────────────
+const CATS={
+  flow:{title:'Caudal',desc:'flow rate · discharge · volumetric flow',units:{'m³/s':1,'m³/h':1/3600,'L/s':.001,'L/min':.001/60,'L/h':.001/3600,'mL/s':1e-6,'ft³/s (cfs)':.0283168,'ft³/min':.0004719,'GPM':6.30902e-5,'gal/h':1.05150e-6,'Mgal/day':.04381,'hm³/año':1e6/31557600}},
+  length:{title:'Longitud',desc:'length · distance · depth · diameter',units:{'m':1,'cm':.01,'mm':.001,'km':1000,'μm':1e-6,'ft':.3048,'in':.0254,'yd':.9144,'mi':1609.344}},
+  area:{title:'Área',desc:'cross-section · catchment · surface',units:{'m²':1,'cm²':.0001,'mm²':1e-6,'km²':1e6,'ha':10000,'ft²':.092903,'in²':6.4516e-4,'yd²':.836127,'acre':4046.856,'mi²':2589988.1}},
+  volume:{title:'Volumen',desc:'storage · tank · reservoir',units:{'m³':1,'L':.001,'mL':1e-6,'hm³':1e6,'km³':1e9,'ft³':.0283168,'in³':1.63871e-5,'gal (US)':.00378541,'gal (UK)':.00454609,'bbl (oil)':.158987}},
+  pressure:{title:'Presión',desc:'hydraulic head · pipe pressure',units:{'Pa':1,'kPa':1000,'MPa':1e6,'bar':100000,'mbar':100,'atm':101325,'mH₂O':9806.65,'cmH₂O':98.0665,'mmH₂O':9.80665,'mmHg':133.322,'psi':6894.757,'kgf/cm²':98066.5,'kgf/m²':9.80665}},
+  velocity:{title:'Velocidad',desc:'flow velocity · current',units:{'m/s':1,'cm/s':.01,'mm/s':.001,'km/h':1/3.6,'ft/s':.3048,'ft/min':.00508,'mph':.44704,'knot':.514444}},
+  slope:{title:'Pendiente',desc:'hydraulic gradient · channel slope',units:{'m/m':1,'mm/m':.001,'%':.01,'‰':.001,'cm/km':1e-5,'m/km':.001,'ft/ft':1,'ft/mile':.000189394,'in/ft':.0833333}},
+  manning:{title:'Manning n',desc:'roughness coefficient reference',isTable:true,data:[
+    ['Tubo PVC liso','0.009','muy liso'],['Tubo PEAD','0.009','muy liso'],
+    ['Tubo acero sin revestir','0.012',''],['Tubo fundición dúctil','0.012',''],
+    ['Hormigón liso','0.013','encofrado metálico'],['Hormigón rugoso','0.015','encofrado madera'],
+    ['Hormigón prefabricado','0.013',''],['Canal tierra liso','0.022',''],
+    ['Canal tierra vegetación','0.030',''],['Canal revestido mampostería','0.025',''],
+    ['Canal revestido hormigón','0.014',''],['Río natural limpio','0.030',''],
+    ['Río con gravilla','0.040',''],['Cauce vegetación densa','0.080','llanura de inundación'],
+    ['Rambla o cauce irregular','0.050','pendiente media'],
+  ]},
+  energy:{title:'Energía / Potencia',desc:'pump power · energy',units:{'W':1,'kW':1000,'MW':1e6,'HP (mec)':745.7,'HP (met)':735.5,'J/s':1,'kJ/h':.27778,'kcal/h':1.163,'BTU/h':.29307}},
+  temp:{title:'Temperatura',desc:'water temp · ambient',isTemp:true,units:['°C','°F','K']},
+};
+
+// ─── THEME ────────────────────────────────────────────────────────────────────
+function toggleTheme(){
+  isDark=!isDark;
+  document.body.classList.toggle('light',!isDark);
+  document.getElementById('tbtn').textContent=isDark?'☀️ Light':'🌙 Dark';
+  if(lastR && activeTab==='manning') showMResults();
+}
+
+// ─── TAB SWITCHING ────────────────────────────────────────────────────────────
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.htab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('manning-sidebar').style.display=tab==='manning'?'':'none';
+  document.getElementById('converter-sidebar').style.display=tab==='converter'?'':'none';
+  if(tab==='manning') renderManning();
+  else renderConverter();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// MANNING
+// ══════════════════════════════════════════════════════════════════════════════
+function setSec(s){
+  mSec=s;
+  document.querySelectorAll('#manning-sidebar .cbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+s).classList.add('active');
+  // update mobile pills
+  document.querySelectorAll('.m-pill').forEach(b=>b.classList.toggle('active',b.dataset.sec===s));
+  lastR=null;renderManning();
+}
+function setMMode(m){
+  mMode=m;
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('mt-'+m).classList.add('active');
+  lastR=null;renderManning();
+}
+
+function uSel(id,units,def,onch=''){
+  return `<select id="${id}"${onch?` onchange="${onch}"`:''}>${Object.keys(units).map(u=>`<option${u===def?' selected':''}>${u}</option>`).join('')}</select>`;
+}
+function uSelInline(key,units){
+  const cv=selU[key]||Object.keys(units)[0];
+  return `<select class="unit-sel" onchange="selU['${key}']=this.value;showMResults()">${Object.keys(units).map(u=>`<option${u===cv?' selected':''}>${u}</option>`).join('')}</select>`;
+}
+function lenF(id,lbl,def,note=''){
+  return `<div class="field"><label>${lbl}${note?`<span>${note}</span>`:''}</label><div class="row2"><input type="number" id="${id}_v" value="${def}" step="any" min="0">${uSel(id+'_u',LEN_U,'m')}</div></div>`;
+}
+function nF(){return `<div class="field"><label>Manning n</label><div class="row2">
+  <input type="number" id="n_v" value="0.013" step="0.001" min="0.005" max="0.2">
+  <select id="n_pre" onchange="document.getElementById('n_v').value=this.value||0.013">
+    <option value="">— preset —</option>
+    ${N_PRE.map(([k,v])=>`<option value="${v}">${k} (${v})</option>`).join('')}
+  </select></div></div>`;}
+function slopeF(){return `<div class="field"><label>Pendiente S</label><div class="row2"><input type="number" id="s_v" value="0.001" step="any">${uSel('s_u',SLP_U,'m/m')}</div></div>`;}
+function qTF(){return `<div class="field"><label>Caudal objetivo Q</label><div class="row2"><input type="number" id="qt_v" value="1.0" step="any" min="0">${uSel('qt_u',Q_U,'m³/s')}</div></div>`;}
+
+function geomF(){
+  const d=mMode==='direct';
+  if(mSec==='circular') return lenF('d','Diámetro interior D',1.0)+(d?lenF('y','Calado y','','vacío = llena'):'');
+  if(mSec==='rect') return lenF('b','Ancho de plantilla B',2.0)+(d?lenF('y','Calado y',1.0):'');
+  if(mSec==='trap') return `
+    ${lenF('b','Ancho de plantilla B (base)',2.0)}
+    ${d?lenF('y','Calado y',1.0):''}
+    <div class="field"><label>Taludes independientes <span>H:V</span></label>
+    <div class="talud-row">
+      <div><div style="font-size:10px;color:var(--text4);font-family:'DM Mono',monospace;margin-bottom:3px">Z1 — izq.</div><input type="number" id="z1_v" value="1.5" step="0.1" min="0"></div>
+      <div><div style="font-size:10px;color:var(--text4);font-family:'DM Mono',monospace;margin-bottom:3px">Z2 — der.</div><input type="number" id="z2_v" value="1.5" step="0.1" min="0"></div>
+    </div>
+    <div class="talud-sub">A = (B + (Z1+Z2)/2 · y) · y</div></div>`;
+  if(mSec==='tri') return `
+    ${d?lenF('y','Calado y',1.0):''}
+    <div class="field"><label>Taludes independientes <span>H:V</span></label>
+    <div class="talud-row">
+      <div><div style="font-size:10px;color:var(--text4);font-family:'DM Mono',monospace;margin-bottom:3px">Z1 — izq.</div><input type="number" id="z1_v" value="1.5" step="0.1" min="0.1"></div>
+      <div><div style="font-size:10px;color:var(--text4);font-family:'DM Mono',monospace;margin-bottom:3px">Z2 — der.</div><input type="number" id="z2_v" value="1.5" step="0.1" min="0.1"></div>
+    </div>
+    <div class="talud-sub">A = (Z1+Z2)/2 · y²</div></div>`;
+  if(mSec==='cuneta') return `
+    ${d?lenF('y','Calado y',0.4):''}
+    <div class="field"><label>Talud calzada Z1 <span>H:V</span></label><input type="number" id="z1_v" value="4" step="0.1" min="0.1"></div>
+    <div class="field"><label>Talud terreno Z2 <span>H:V</span></label><input type="number" id="z2_v" value="1" step="0.1" min="0.1"></div>`;
+}
+
+function svgSchema(){
+  const st='#0ea5e9',fill='#0ea5e922',dim=isDark?'#93c5fd':'#0369a1',grd=isDark?'#1e2540':'#cdd5e8',lbl=isDark?'#4a5478':'#9aaac0';
+  if(mSec==='circular') return `<svg width="120" height="105" viewBox="0 0 120 105">
+    <circle cx="60" cy="52" r="40" fill="none" stroke="${grd}" stroke-width="5"/>
+    <circle cx="60" cy="52" r="35" fill="none" stroke="${st}" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <path d="M25 74 A35 35 0 0 1 95 74 Z" fill="${fill}"/>
+    <line x1="60" y1="52" x2="95" y2="52" stroke="${dim}" stroke-width="1.2"/>
+    <text x="70" y="48" font-size="9" fill="${dim}" font-family="DM Mono">D/2</text>
+    <line x1="60" y1="74" x2="60" y2="90" stroke="${dim}" stroke-width="1.2"/>
+    <text x="63" y="87" font-size="9" fill="${dim}" font-family="DM Mono">y</text>
+    <line x1="25" y1="74" x2="95" y2="74" stroke="${st}" stroke-width="1" stroke-dasharray="3 2"/>
+  </svg>`;
+  if(mSec==='rect') return `<svg width="140" height="100" viewBox="0 0 140 100">
+    <line x1="18" y1="18" x2="18" y2="88" stroke="${st}" stroke-width="2.5"/>
+    <line x1="122" y1="18" x2="122" y2="88" stroke="${st}" stroke-width="2.5"/>
+    <line x1="18" y1="88" x2="122" y2="88" stroke="${st}" stroke-width="2.5"/>
+    <rect x="18" y="55" width="104" height="33" fill="${fill}"/>
+    <line x1="18" y1="55" x2="122" y2="55" stroke="${st}" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <line x1="24" y1="55" x2="24" y2="88" stroke="${dim}" stroke-width="1.2"/>
+    <text x="28" y="75" font-size="9" fill="${dim}" font-family="DM Mono">y</text>
+    <line x1="18" y1="95" x2="122" y2="95" stroke="${dim}" stroke-width="1"/>
+    <text x="62" y="103" font-size="9" fill="${dim}" font-family="DM Mono">B</text>
+  </svg>`;
+  if(mSec==='trap'){
+    const z1=parseFloat(document.getElementById('z1_v')?.value)||1.5;
+    const z2=parseFloat(document.getElementById('z2_v')?.value)||1.5;
+    const x0=28,x1=128,xt0=x0-z1/(z1+z2+1)*38,xt1=x1+z2/(z1+z2+1)*38;
+    const xw0=x0-z1/(z1+z2+1)*20,xw1=x1+z2/(z1+z2+1)*20;
+    return `<svg width="170" height="110" viewBox="0 0 170 110">
+      <polygon points="${xt0},15 ${xt1},15 ${x1},85 ${x0},85" fill="none" stroke="${grd}" stroke-width="1"/>
+      <polygon points="${xw0},52 ${xw1},52 ${x1},85 ${x0},85" fill="${fill}"/>
+      <line x1="${xw0}" y1="52" x2="${xw1}" y2="52" stroke="${st}" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <line x1="${x0}" y1="85" x2="${x1}" y2="85" stroke="${st}" stroke-width="2.5"/>
+      <line x1="${x0}" y1="85" x2="${xt0}" y2="15" stroke="${st}" stroke-width="2"/>
+      <line x1="${x1}" y1="85" x2="${xt1}" y2="15" stroke="${st}" stroke-width="2"/>
+      <line x1="${x0+4}" y1="52" x2="${x0+4}" y2="85" stroke="${dim}" stroke-width="1.2"/>
+      <text x="${x0+7}" y="72" font-size="9" fill="${dim}" font-family="DM Mono">y</text>
+      <line x1="${x0}" y1="93" x2="${x1}" y2="93" stroke="${dim}" stroke-width="1"/>
+      <text x="${(x0+x1)/2-4}" y="102" font-size="9" fill="${dim}" font-family="DM Mono">B</text>
+      <text x="${xt0-14}" y="50" font-size="8" fill="${lbl}" font-family="DM Mono">Z1</text>
+      <text x="${xt1+3}" y="50" font-size="8" fill="${lbl}" font-family="DM Mono">Z2</text>
+    </svg>`;
+  }
+  if(mSec==='tri'){
+    const z1=parseFloat(document.getElementById('z1_v')?.value)||1.5;
+    const z2=parseFloat(document.getElementById('z2_v')?.value)||1.5;
+    const apex=82,xl=apex-z1/(z1+z2)*75,xr=apex+z2/(z1+z2)*75;
+    const xl_w=apex-z1/(z1+z2)*44,xr_w=apex+z2/(z1+z2)*44;
+    return `<svg width="165" height="105" viewBox="0 0 165 105">
+      <polygon points="${xl},15 ${apex},90 ${xr},15" fill="none" stroke="${grd}" stroke-width="1"/>
+      <polygon points="${xl_w},50 ${apex},90 ${xr_w},50" fill="${fill}"/>
+      <line x1="${xl_w}" y1="50" x2="${xr_w}" y2="50" stroke="${st}" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <line x1="${xl}" y1="15" x2="${apex}" y2="90" stroke="${st}" stroke-width="2"/>
+      <line x1="${xr}" y1="15" x2="${apex}" y2="90" stroke="${st}" stroke-width="2"/>
+      <line x1="${apex}" y1="50" x2="${apex}" y2="90" stroke="${dim}" stroke-width="1.2"/>
+      <text x="${apex+4}" y="74" font-size="9" fill="${dim}" font-family="DM Mono">y</text>
+      <text x="${xl-14}" y="48" font-size="8" fill="${lbl}" font-family="DM Mono">Z1</text>
+      <text x="${xr+3}" y="48" font-size="8" fill="${lbl}" font-family="DM Mono">Z2</text>
+    </svg>`;
+  }
+  if(mSec==='cuneta') return `<svg width="155" height="105" viewBox="0 0 155 105">
+    <line x1="8" y1="18" x2="78" y2="90" stroke="${st}" stroke-width="2.5"/>
+    <line x1="78" y1="90" x2="148" y2="48" stroke="${st}" stroke-width="2.5"/>
+    <polygon points="8,18 78,90 148,48 148,18 8,18" fill="${fill}" opacity="0.6"/>
+    <line x1="78" y1="63" x2="78" y2="90" stroke="${dim}" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <text x="81" y="80" font-size="9" fill="${dim}" font-family="DM Mono">y</text>
+    <text x="16" y="46" font-size="9" fill="${lbl}" font-family="DM Mono">Z1</text>
+    <text x="115" y="58" font-size="9" fill="${lbl}" font-family="DM Mono">Z2</text>
+  </svg>`;
+}
+
+function renderManning(){
+  const el=document.getElementById('content');
+  const titles={circular:'Tubería circular',rect:'Canal rectangular',trap:'Canal trapecial',tri:'Canal triangular',cuneta:'Cuneta triangular'};
+  const descs={circular:'flujo a lámina libre parcial o llena',rect:'sección prismática B×y',
+    trap:'sección trapezoidal · taludes Z1 y Z2 independientes',
+    tri:'sección triangular · taludes Z1 y Z2 independientes',
+    cuneta:'cuneta de carretera · Z1 calzada, Z2 terreno'};
+  const secs=['circular','rect','trap','tri','cuneta'];
+  const secLabels={circular:'⭕ Circular',rect:'▬ Rect.',trap:'⏢ Trapec.',tri:'🔺 Triang.',cuneta:'↗ Cuneta'};
+  el.innerHTML=`
+    <div style="display:flex;overflow-x:auto;padding:.5rem 0 .6rem;gap:6px;-webkit-overflow-scrolling:touch;margin-bottom:.1rem" class="mobile-pills-wrap" id="m-pills-wrap">
+      ${secs.map(s=>`<button class="mobile-pill m-pill${mSec===s?' active':''}" data-sec="${s}" onclick="setSec('${s}')" style="display:none">${secLabels[s]}</button>`).join('')}
+    </div>
+    <div class="stitle">${titles[mSec]}</div>
+    <div class="sdesc">${descs[mSec]}</div>
+    <div class="mtabs">
+      <button class="mtab${mMode==='direct'?' active':''}" id="mt-direct" onclick="setMMode('direct')">Q = f(y, S, n)</button>
+      <button class="mtab${mMode==='inverse'?' active':''}" id="mt-inverse" onclick="setMMode('inverse')">yn = f(Q, S, n)</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="card"><div class="clabel">Geometría</div>${geomF()}</div>
+        <div class="card"><div class="clabel">Parámetros</div>${nF()}${slopeF()}${mMode==='inverse'?qTF():''}</div>
+        <button class="calcbtn" onclick="mCalculate()">Calcular</button>
+      </div>
+      <div>
+        <div class="card"><div class="clabel">Sección</div><div class="swrap">${svgSchema()}</div></div>
+        <div class="card" id="rescard">
+          <div class="clabel">Resultados</div>
+          <div style="color:var(--text4);font-size:12px;font-family:'DM Mono',monospace">Introduce los datos y pulsa Calcular</div>
+        </div>
+      </div>
+    </div>`;
+  // show mobile pills on small screens
+  if(window.innerWidth<=768){
+    document.querySelectorAll('.m-pill').forEach(b=>b.style.display='');
+  }
+}
+
+function toM(id){return(parseFloat(document.getElementById(id+'_v').value)||0)*(LEN_U[document.getElementById(id+'_u').value]||1);}
+function getSI(id,map){return(parseFloat(document.getElementById(id+'_v').value)||0)*(map[document.getElementById(id+'_u').value]||1);}
+function gv(id){return parseFloat(document.getElementById(id+'_v').value)||0;}
+
+function mHyd(y_m){
+  let A,P,T;
+  if(mSec==='circular'){
+    const D=toM('d'),r=D/2,yy=Math.min(Math.max(y_m,1e-9),D-1e-9);
+    const th=2*Math.acos((r-yy)/r);
+    A=r*r*(th-Math.sin(th))/2;P=r*th;T=2*Math.sqrt(Math.max(yy*(D-yy),0));
+  } else if(mSec==='rect'){
+    const B=toM('b');A=B*y_m;P=B+2*y_m;T=B;
+  } else if(mSec==='trap'){
+    const B=toM('b'),z1=gv('z1'),z2=gv('z2');
+    A=(B+(z1+z2)/2*y_m)*y_m;P=B+y_m*(Math.sqrt(1+z1*z1)+Math.sqrt(1+z2*z2));T=B+(z1+z2)*y_m;
+  } else if(mSec==='tri'){
+    const z1=gv('z1'),z2=gv('z2');
+    A=(z1+z2)/2*y_m*y_m;P=y_m*(Math.sqrt(1+z1*z1)+Math.sqrt(1+z2*z2));T=(z1+z2)*y_m;
+  } else if(mSec==='cuneta'){
+    const z1=gv('z1'),z2=gv('z2');
+    A=.5*y_m*y_m*(z1+z2);P=y_m*(Math.sqrt(1+z1*z1)+Math.sqrt(1+z2*z2));T=y_m*(z1+z2);
+  }
+  return{A,P,T};
+}
+function calcQ(y_m,n,S){const{A,P,T}=mHyd(y_m);const R=A/P;const Q=(1/n)*A*Math.pow(R,2/3)*Math.pow(S,.5);return{Q,A,P,T,R};}
+
+function mCalculate(){
+  const n=parseFloat(document.getElementById('n_v').value);
+  const S=getSI('s',SLP_U);
+  if(!n||!S||n<=0||S<=0){showMErr('Revisa n y S');return;}
+  let y_m,iters=0;
+  if(mMode==='direct'){
+    if(mSec==='circular'){
+      const D=toM('d');
+      const yr=document.getElementById('y_v').value;
+      y_m=yr===''?D:parseFloat(yr)*(LEN_U[document.getElementById('y_u').value]||1);
+      if(!D||D<=0){showMErr('Diámetro inválido');return;}
+      if(y_m>D){showMErr('Calado y > diámetro');return;}
+    } else{y_m=toM('y');if(y_m<=0){showMErr('Calado inválido');return;}}
+  } else {
+    const Qt=getSI('qt',Q_U);
+    if(!Qt||Qt<=0){showMErr('Caudal objetivo inválido');return;}
+    let ylo=1e-7,yhi=mSec==='circular'?toM('d')*.9999:50;
+    const Qmax=calcQ(yhi,n,S).Q;
+    if(Qt>Qmax){showMErr(`Q > Qmax (${Qmax.toFixed(5)} m³/s)`);return;}
+    for(let i=0;i<100;i++){
+      const ym2=(ylo+yhi)/2;const Qm=calcQ(ym2,n,S).Q;
+      if(Math.abs(Qm-Qt)/Qt<1e-8)break;
+      if(Qm<Qt)ylo=ym2;else yhi=ym2;iters=i+1;
+    }
+    y_m=(ylo+yhi)/2;
+  }
+  const{Q,A,P,T,R}=calcQ(y_m,n,S);
+  const V=Q/A,Fr=V/Math.sqrt(9.81*(A/T));
+  let Qfull=null,Vfull=null,Afull=null,fillQ=null,fillY=null;
+  if(mSec==='circular'){
+    const D=toM('d'),rf=calcQ(D*.9999,n,S);
+    Qfull=rf.Q;Vfull=rf.Q/rf.A;Afull=rf.A;fillQ=Q/Qfull*100;fillY=y_m/D*100;
+  }
+  lastR={Q,V,A,P,T,R,Fr,y_m,Qfull,Vfull,Afull,fillQ,fillY,n,S,iters};
+  showMResults();
+}
+
+function fmt(v){if(!isFinite(v))return'—';if(Math.abs(v)>=1e-4&&Math.abs(v)<1e8)return parseFloat(v.toPrecision(6)).toString();return v.toExponential(4);}
+
+function showMResults(){
+  const r=lastR;
+  const Lu=LEN_U[selU.yn]||1,Qu=Q_U[selU.Q]||1,Vu=VEL_U[selU.V]||1,Au=AREA_U[selU.A]||1,Pu=LEN_U[selU.P]||1,Ru=LEN_U[selU.R]||1;
+  const reg=r.Fr<0.95?{cls:'sub-b',icon:'🔵',main:'Subcrítico',sub:`Fr = ${r.Fr.toFixed(4)} < 1 · flujo lento`}
+    :r.Fr>1.05?{cls:'sup-b',icon:'🔴',main:'Supercrítico',sub:`Fr = ${r.Fr.toFixed(4)} > 1 · flujo rápido`}
+    :{cls:'crit-b',icon:'🟢',main:'Crítico',sub:`Fr = ${r.Fr.toFixed(4)} ≈ 1`};
+  let fillHtml='';
+  if(r.Qfull!==null){
+    const wQ=Math.min(r.fillQ,100).toFixed(1),wY=Math.min(r.fillY,100).toFixed(1);
+    fillHtml=`<div class="fillsec">
+      <div class="fillhead"><span class="filltitle">Grado de llenado</span><span class="fillpct">${wY}% <span style="font-size:12px;color:var(--text3)">y/D</span></span></div>
+      <div class="barlabel"><span>y / D</span><span>${wY}%</span></div>
+      <div class="barbg"><div class="barfill bar-q" style="width:${wY}%"></div></div>
+      <div class="barlabel" style="margin-top:.28rem"><span>Q / Q<sub>full</sub></span><span>${wQ}%</span></div>
+      <div class="barbg"><div class="barfill bar-v" style="width:${wQ}%"></div></div>
+      <div class="fullrow">
+        <div class="fc"><div class="flabel">Q full</div><div class="fval">${fmt(r.Qfull/Qu)} <span style="font-size:9px;color:var(--text4)">${selU.Q}</span></div></div>
+        <div class="fc"><div class="flabel">V full</div><div class="fval">${fmt(r.Vfull/Vu)} <span style="font-size:9px;color:var(--text4)">${selU.V}</span></div></div>
+        <div class="fc"><div class="flabel">A full</div><div class="fval">${fmt(r.Afull/Au)} <span style="font-size:9px;color:var(--text4)">${selU.A}</span></div></div>
+      </div></div>`;
+  }
+  const iterNote=mMode==='inverse'?`<div class="iternote">yn por bisección · ${r.iters} iter.</div>`:'';
+  document.getElementById('rescard').innerHTML=`
+    <div class="clabel">Resultados</div>
+    <div class="rgrid">
+      <div class="rcard hl"><div class="rlabel">Calado normal yn</div><div class="rval-row"><span class="rval">${fmt(r.y_m/Lu)}</span>${uSelInline('yn',LEN_U)}</div></div>
+      <div class="rcard hl"><div class="rlabel">Caudal Q</div><div class="rval-row"><span class="rval">${fmt(r.Q/Qu)}</span>${uSelInline('Q',Q_U)}</div></div>
+      <div class="rcard"><div class="rlabel">Velocidad media V</div><div class="rval-row"><span class="rval">${fmt(r.V/Vu)}</span>${uSelInline('V',VEL_U)}</div></div>
+      <div class="rcard"><div class="rlabel">Área mojada A</div><div class="rval-row"><span class="rval">${fmt(r.A/Au)}</span>${uSelInline('A',AREA_U)}</div></div>
+      <div class="rcard"><div class="rlabel">Perímetro mojado P</div><div class="rval-row"><span class="rval">${fmt(r.P/Pu)}</span>${uSelInline('P',LEN_U)}</div></div>
+      <div class="rcard"><div class="rlabel">Radio hidráulico R</div><div class="rval-row"><span class="rval">${fmt(r.R/Ru)}</span>${uSelInline('R',LEN_U)}</div></div>
+    </div>
+    <div class="regime-block ${reg.cls}">
+      <span class="rb-icon">${reg.icon}</span>
+      <div><div class="rb-main">${reg.main}</div><div class="rb-sub">${reg.sub}</div></div>
+    </div>
+    ${fillHtml}${iterNote}
+    <div class="fmbox">Q=(1/${r.n})·${fmt(r.A)}·${fmt(r.R)}^(2/3)·${r.S.toExponential(3)}^(1/2)=<span>${fmt(r.Q)} m³/s</span></div>`;
+}
+function showMErr(m){const rc=document.getElementById('rescard');if(rc)rc.innerHTML+=`<div class="warn">⚠ ${m}</div>`;}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CONVERTER
+// ══════════════════════════════════════════════════════════════════════════════
+function setCat(cat){
+  convCat=cat;
+  document.querySelectorAll('#converter-sidebar .cbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('ccat-'+cat).classList.add('active');
+  document.querySelectorAll('.c-pill').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
+  renderConverter();
+}
+
+function convConvert(val,from,to,cat){
+  const u=CATS[cat].units;
+  if(cat==='temp'){
+    let c=from==='°C'?val:from==='°F'?(val-32)*5/9:val-273.15;
+    return to==='°C'?c:to==='°F'?c*9/5+32:c+273.15;
+  }
+  return val*(u[from]/u[to]);
+}
+function fmtN(n){if(!isFinite(n))return'—';if(Math.abs(n)===0)return'0';if(Math.abs(n)>=1e-4&&Math.abs(n)<1e7)return parseFloat(n.toPrecision(8)).toString();return n.toExponential(5);}
+
+function renderConverter(){
+  const el=document.getElementById('content');
+  const cat=CATS[convCat];
+  const cats=['flow','length','area','volume','pressure','velocity','slope','manning','energy','temp'];
+  const catLabels={flow:'🌊 Caudal',length:'📏 Long.',area:'⬜ Área',volume:'📦 Vol.',pressure:'🔴 Presión',velocity:'➡️ Veloc.',slope:'📐 Pend.',manning:'🔢 n',energy:'⚡ Energ.',temp:'🌡️ Temp.'};
+
+  if(cat.isTable){
+    el.innerHTML=`
+      <div style="display:flex;overflow-x:auto;padding:.5rem 0 .5rem;gap:6px;-webkit-overflow-scrolling:touch" id="c-pills-wrap">
+        ${cats.map(c=>`<button class="mobile-pill c-pill${convCat===c?' active':''}" data-cat="${c}" onclick="setCat('${c}')" style="display:none">${catLabels[c]}</button>`).join('')}
+      </div>
+      <div class="conv-title">${cat.title}</div>
+      <div class="conv-desc">${cat.desc}</div>
+      <div class="conv-card">
+        <p style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:.7rem">Valores de referencia — uso habitual en hidráulica</p>
+        <table class="multi-table manning-ref">
+          <thead><tr><th>Superficie / material</th><th style="text-align:right">n</th><th>Nota</th></tr></thead>
+          <tbody>${cat.data.map(([s,n,note])=>`<tr><td>${s}</td><td>${n}</td><td>${note}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>`;
+    if(window.innerWidth<=768) document.querySelectorAll('.c-pill').forEach(b=>b.style.display='');
+    return;
+  }
+
+  const units=cat.isTemp?cat.units:Object.keys(cat.units);
+  const defFrom=units[0],defTo=units[1];
+  el.innerHTML=`
+    <div style="display:flex;overflow-x:auto;padding:.5rem 0 .5rem;gap:6px;-webkit-overflow-scrolling:touch" id="c-pills-wrap">
+      ${cats.map(c=>`<button class="mobile-pill c-pill${convCat===c?' active':''}" data-cat="${c}" onclick="setCat('${c}')" style="display:none">${catLabels[c]}</button>`).join('')}
+    </div>
+    <div class="conv-title">${cat.title}</div>
+    <div class="conv-desc">${cat.desc}</div>
+    <div class="conv-card">
+      <div class="conv-input-row">
+        <input type="number" id="cv-val" value="1" step="any" oninput="convCalc()">
+        <select id="cv-from" onchange="convCalc()">${units.map(u=>`<option>${u}</option>`).join('')}</select>
+      </div>
+      <div class="conv-row">
+        <div class="conv-field"><label>Resultado</label><input type="number" id="cv-out" readonly style="color:var(--accent2);cursor:default"></div>
+        <button class="swap-btn" onclick="convSwap()" title="Intercambiar">⇄</button>
+        <div class="conv-field"><label>A</label><select id="cv-to" onchange="convCalc()">${units.map((u,i)=>`<option${i===1?' selected':''}>${u}</option>`).join('')}</select></div>
+      </div>
+      <div class="formula-tag" id="cv-formula"></div>
+    </div>
+    <div class="conv-card" id="cv-multi">
+      <p style="font-size:10px;color:var(--text4);font-family:'DM Mono',monospace;margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.8px">Conversión múltiple</p>
+      <table class="multi-table" id="cv-table"></table>
+    </div>`;
+  if(window.innerWidth<=768) document.querySelectorAll('.c-pill').forEach(b=>b.style.display='');
+  convCalc();
+}
+
+function convCalc(){
+  const cat=CATS[convCat];if(!cat||cat.isTable)return;
+  const val=parseFloat(document.getElementById('cv-val').value);
+  const from=document.getElementById('cv-from').value;
+  const to=document.getElementById('cv-to').value;
+  if(isNaN(val)){document.getElementById('cv-out').value='';return;}
+  const res=convConvert(val,from,to,convCat);
+  document.getElementById('cv-out').value=fmtN(res);
+  const tag=document.getElementById('cv-formula');
+  if(tag) tag.textContent=cat.isTemp?`${val} ${from} = ${fmtN(res)} ${to}`:`1 ${from} = ${fmtN(CATS[convCat].units[from]/CATS[convCat].units[to])} ${to}`;
+  const units=cat.isTemp?cat.units:Object.keys(cat.units);
+  const tbl=document.getElementById('cv-table');
+  if(!tbl)return;
+  tbl.innerHTML=`<thead><tr><th>Unidad</th><th style="text-align:right">${fmtN(val)} ${from} =</th></tr></thead><tbody>`+
+    units.filter(u=>u!==from).map(u=>`<tr><td>${u}</td><td style="text-align:right">${fmtN(convConvert(val,from,u,convCat))}</td></tr>`).join('')+'</tbody>';
+}
+function convSwap(){
+  const fs=document.getElementById('cv-from'),ts=document.getElementById('cv-to');
+  const fv=fs.value,tv=ts.value;fs.value=tv;ts.value=fv;
+  const inp=document.getElementById('cv-val'),out=document.getElementById('cv-out');
+  if(out.value&&out.value!=='')inp.value=out.value;
+  convCalc();
+}
+
+// ─── RESPONSIVE PILL VISIBILITY ───────────────────────────────────────────────
+window.addEventListener('resize',()=>{
+  const mob=window.innerWidth<=768;
+  document.querySelectorAll('.m-pill,.c-pill').forEach(b=>b.style.display=mob?'':'none');
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderManning();
+</script>
+</body>
+</html>
